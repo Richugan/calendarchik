@@ -41,8 +41,8 @@ export function EventComposer({ start, onClose, onCreated }: EventComposerProps)
   const [category, setCategory] = useState<Category>("WORK");
   const [title, setTitle] = useState("");
   const [date, setDate] = useState(() => toDateInputValue(start));
-  const [startTime, setStartTime] = useState(TIME_PRESETS[0].start);
-  const [endTime, setEndTime] = useState(TIME_PRESETS[0].end);
+  const [startTime, setStartTime] = useState<string>(TIME_PRESETS[0].start);
+  const [endTime, setEndTime] = useState<string>(TIME_PRESETS[0].end);
   const [notes, setNotes] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
