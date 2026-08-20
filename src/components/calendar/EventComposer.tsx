@@ -22,10 +22,15 @@ import {
 import type { CalendarEvent } from "@/lib/types";
 import { TITLE_MAX_LENGTH } from "@/lib/validation";
 
-const TIME_PRESETS = [
+type TimePreset = { label: string; start: string; end: string };
+
+const TIME_PRESETS: TimePreset[] = [
   { label: "6am – 12pm", start: "06:00", end: "12:00" },
   { label: "12pm – 8pm", start: "12:00", end: "20:00" },
-] as const;
+];
+
+const DEFAULT_START_TIME = TIME_PRESETS[0].start;
+const DEFAULT_END_TIME = TIME_PRESETS[0].end;
 
 type EventComposerProps = {
   /**
@@ -41,8 +46,8 @@ export function EventComposer({ start, onClose, onCreated }: EventComposerProps)
   const [category, setCategory] = useState<Category>("WORK");
   const [title, setTitle] = useState("");
   const [date, setDate] = useState(() => toDateInputValue(start));
-  const [startTime, setStartTime] = useState<string>(TIME_PRESETS[0].start);
-  const [endTime, setEndTime] = useState<string>(TIME_PRESETS[0].end);
+  const [startTime, setStartTime] = useState(DEFAULT_START_TIME);
+  const [endTime, setEndTime] = useState(DEFAULT_END_TIME);
   const [notes, setNotes] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
