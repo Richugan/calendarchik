@@ -1,0 +1,54 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum EventCategory {
+  WORK
+  PHOTO
+}
+
+model User {
+  id           String   @id @default(cuid())
+  username     String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now()) @db.Timestamptz(3)
+
+  /// Secret path segment for this user's read-only .ics subscription feed.
+  feedToken    String    @unique
+  /// Set the first time the user opens the webcal:// subscribe link.
+  subscribedAt DateTime? @db.Timestamptz(3)
+
+  events Event[]
+}
+
+model Event {
+  id       String        @id @default(cuid())
+  userId   String
+  user     User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category EventCategory
+  /// Optional; the feed and the calendar views fall back to the category label.
+  title    String        @default("")
+
+  /// Floating wall clock, not an instant: `timestamp(3)` is Postgres' "without
+  /// time zone", so no offset is stored or applied. See src/lib/floating.ts.
+  startsAt DateTime      @db.Timestamp(3)
+  endsAt   DateTime      @db.Timestamp(3)
+  notes    String        @default("")
+
+  /// Stable iCalendar UID; must never change or subscribers create duplicates.
+  uid      String        @unique
+  /// iCalendar SEQUENCE, incremented on every edit so clients accept the update.
+  sequence Int           @default(0)
+
+  /// Audit timestamps really are instants, hence Timestamptz rather than the
+  /// floating Timestamp above.
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([userId, startsAt])
+}

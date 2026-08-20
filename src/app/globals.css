@@ -1,0 +1,165 @@
+@import "tailwindcss";
+
+@theme {
+  /* Blacks, darkest to lightest */
+  --color-ink-0: #000000;
+  --color-ink-1: #08080a;
+  --color-ink-2: #0e0e11;
+  --color-ink-3: #15151a;
+  --color-ink-4: #1d1d23;
+
+  /* Hairlines */
+  --color-line: #24242b;
+  --color-line-strong: #33333d;
+
+  /* Silvers, lightest to darkest */
+  --color-silver-50: #fafafc;
+  --color-silver-100: #eeeef2;
+  --color-silver-200: #d6d6de;
+  --color-silver-300: #b4b4c0;
+  --color-silver-400: #8e8e9c;
+  --color-silver-500: #6e6e7b;
+  --color-silver-600: #52525d;
+  --color-silver-700: #3a3a43;
+
+  --color-danger: #ff6b6b;
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+:root {
+  /* Makes native controls (date/time pickers, scrollbars) render dark,
+     which matters most on iOS where the picker is fully system-drawn. */
+  color-scheme: dark;
+}
+
+html,
+body {
+  background: var(--color-ink-0);
+  color: var(--color-silver-100);
+}
+
+body {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Keep the calendar grid itself from bouncing on iOS while modals scroll. */
+.overscroll-none-y {
+  overscroll-behavior-y: none;
+}
+
+.safe-bottom {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}
+
+.safe-top {
+  padding-top: env(safe-area-inset-top);
+}
+
+@utility scrollbar-slim {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-silver-700) transparent;
+
+  &::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  &::-webkit-scrollbar-thumb {
+    background-color: var(--color-silver-700);
+    border-radius: 999px;
+  }
+}
+
+/* The brushed-metal sheen used on primary buttons and the wordmark. */
+@utility silver-sheen {
+  background-image: linear-gradient(
+    135deg,
+    #ffffff 0%,
+    #d8d8e2 28%,
+    #9a9aa8 52%,
+    #d8d8e2 74%,
+    #f2f2f6 100%
+  );
+}
+
+@utility text-silver-sheen {
+  background-image: linear-gradient(135deg, #ffffff 0%, #c9c9d4 45%, #8e8e9c 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes sheet-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-fade-in {
+  animation: fade-in 140ms ease-out;
+}
+
+.animate-sheet-up {
+  animation: sheet-up 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-in,
+  .animate-sheet-up {
+    animation: none;
+  }
+}
+
+/*
+ * iOS Safari's native date/time controls have a large intrinsic min-width
+ * (the inner datetime-edit plus the calendar glyph). In a bottom sheet that
+ * stretches the panel past the viewport and shifts the whole modal.
+ */
+input[type="date"],
+input[type="time"] {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+input[type="date"]::-webkit-datetime-edit,
+input[type="time"]::-webkit-datetime-edit,
+input[type="date"]::-webkit-datetime-edit-fields-wrapper,
+input[type="time"]::-webkit-datetime-edit-fields-wrapper {
+  min-width: 0;
+  padding: 0;
+}
+
+input[type="date"]::-webkit-date-and-time-value,
+input[type="time"]::-webkit-date-and-time-value {
+  text-align: left;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="time"]::-webkit-calendar-picker-indicator {
+  margin-left: auto;
+  flex-shrink: 0;
+}
