@@ -240,7 +240,7 @@ export function EventComposer({ start, onClose, onCreated }: EventComposerProps)
             rows={3}
             value={notes}
             onChange={(event) => setNotes(event.target.value)}
-            placeholder="Anything you want to remember"
+            placeholder="Notes"
             className={cn(inputClassName, "resize-none py-2.5 leading-relaxed")}
           />
         </div>
