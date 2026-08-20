@@ -7,6 +7,7 @@ import { CopyField } from "@/components/CopyField";
 import { Button } from "@/components/ui/Button";
 import { ChevronLeftIcon, PhoneIcon } from "@/components/ui/icons";
 import type { FeedUrls } from "@/lib/feed";
+import { markSubscribed } from "@/lib/subscription";
 
 type SettingsScreenProps = {
   username: string;
@@ -26,10 +27,10 @@ export function SettingsScreen({ username, feed, subscribed }: SettingsScreenPro
     router.refresh();
   }
 
-  function handleSubscribe() {
-    window.location.href = urls.webcal;
-    void fetch("/api/me/subscription", { method: "POST" }).catch(() => {});
+  async function handleSubscribe() {
+    await markSubscribed();
     setIsSubscribed(true);
+    window.location.href = urls.webcal;
   }
 
   async function handleRotate() {

@@ -9,6 +9,7 @@ import { PhoneIcon } from "@/components/ui/icons";
 import { CATEGORY_STYLES, eventLabel } from "@/lib/categories";
 import { floatingToLocal } from "@/lib/floating";
 import type { FeedUrls } from "@/lib/feed";
+import { markSubscribed } from "@/lib/subscription";
 import type { CalendarEvent } from "@/lib/types";
 
 type SyncPromptProps = {
@@ -30,20 +31,28 @@ export function SyncPrompt({ event, feed, subscribed, onClose, onSubscribed }: S
   const start = floatingToLocal(event.startsAt);
   const end = floatingToLocal(event.endsAt);
 
-  function handleYes() {
+  async function handleYes() {
     if (subscribed) {
-      setStep("synced");
+      await markSubscribed();
+      onSubscribed();
+      onClose();
       return;
     }
     setStep("subscribe");
   }
 
-  function handleSubscribe() {
-    // Opening the webcal: URL hands off to Apple Calendar's subscribe sheet.
-    window.location.href = feed.webcal;
-
-    void fetch("/api/me/subscription", { method: "POST" }).catch(() => {});
+  async function handleAlreadySubscribed() {
+    await markSubscribed();
     onSubscribed();
+    onClose();
+  }
+
+  async function handleSubscribe() {
+    await markSubscribed();
+    onSubscribed();
+    // Hand off to Apple Calendar after the flag is saved, otherwise iOS
+    // cancels the request and the next event asks again.
+    window.location.href = feed.webcal;
     setStep("synced");
   }
 
@@ -79,6 +88,13 @@ export function SyncPrompt({ event, feed, subscribed, onClose, onSubscribed }: S
             </p>
           ) : null}
         </div>
+        <button
+          type="button"
+          onClick={handleAlreadySubscribed}
+          className="mt-3 w-full text-center text-[13px] text-silver-500 underline underline-offset-4 transition hover:text-silver-200"
+        >
+          I already subscribed
+        </button>
       </Modal>
     );
   }

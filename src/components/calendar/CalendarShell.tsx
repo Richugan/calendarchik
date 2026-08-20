@@ -11,6 +11,7 @@ import { TimeGrid } from "@/components/calendar/TimeGrid";
 import { PlusIcon } from "@/components/ui/icons";
 import type { FeedUrls } from "@/lib/feed";
 import { localToFloating } from "@/lib/floating";
+import { hasLocalSubscription, markSubscribed, rememberSubscribed } from "@/lib/subscription";
 import {
   formatRangeLabel,
   getViewDays,
@@ -69,6 +70,21 @@ export function CalendarShell({ username, feed, initiallySubscribed }: CalendarS
   const [selected, setSelected] = useState<CalendarEvent | null>(null);
   const [justCreated, setJustCreated] = useState<CalendarEvent | null>(null);
   const [subscribed, setSubscribed] = useState(initiallySubscribed);
+
+  useEffect(() => {
+    if (!mounted) return;
+
+    if (initiallySubscribed) {
+      rememberSubscribed();
+      setSubscribed(true);
+      return;
+    }
+
+    if (hasLocalSubscription()) {
+      setSubscribed(true);
+      void markSubscribed();
+    }
+  }, [mounted, initiallySubscribed]);
 
   const handleViewChange = useCallback((next: CalendarView) => {
     setView(next);
@@ -161,7 +177,12 @@ export function CalendarShell({ username, feed, initiallySubscribed }: CalendarS
   function handleCreated(event: CalendarEvent) {
     setEvents((current) => [...current, event]);
     setComposerStart(null);
-    setJustCreated(event);
+    if (!subscribed) setJustCreated(event);
+  }
+
+  function handleMarkedSubscribed() {
+    rememberSubscribed();
+    setSubscribed(true);
   }
 
   function handleDeleted(id: string) {
@@ -239,7 +260,7 @@ export function CalendarShell({ username, feed, initiallySubscribed }: CalendarS
           feed={feed}
           subscribed={subscribed}
           onClose={() => setJustCreated(null)}
-          onSubscribed={() => setSubscribed(true)}
+          onSubscribed={handleMarkedSubscribed}
         />
       ) : null}
 
