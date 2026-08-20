@@ -81,7 +81,8 @@ export function EventDetails({ event, onClose, onDeleted }: EventDetailsProps) {
         ) : null}
 
         <p className="text-[12px] leading-relaxed text-silver-500">
-          Deleting removes it from your iPhone too, on the feed&rsquo;s next refresh.
+          Deleting removes it from your iPhone on the next Calendar refresh.
+          Pull down in the Calendar app if it is still sitting there.
         </p>
 
         {error ? (

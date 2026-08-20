@@ -22,6 +22,7 @@ export type IcsEvent = {
   startsAt: FloatingDateTime;
   endsAt: FloatingDateTime;
   sequence?: number;
+  status?: "CONFIRMED" | "CANCELLED";
   createdAt?: Date;
   updatedAt?: Date;
 };
@@ -131,7 +132,12 @@ export function buildCalendar(calendar: IcsCalendar): string {
     }
 
     lines.push(line("SEQUENCE", String(event.sequence ?? 0)));
-    lines.push(line("TRANSP", "OPAQUE"));
+    if (event.status === "CANCELLED") {
+      lines.push(line("STATUS", "CANCELLED"));
+      lines.push(line("TRANSP", "TRANSPARENT"));
+    } else {
+      lines.push(line("TRANSP", "OPAQUE"));
+    }
     lines.push("END:VEVENT");
   }
 

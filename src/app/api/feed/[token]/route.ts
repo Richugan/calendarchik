@@ -17,10 +17,18 @@ export async function GET(_request: Request, { params }: RouteContext<"/api/feed
 
   // The URL ends in `.ics` so that iOS recognises it as a calendar.
   const feedToken = token.replace(/\.ics$/i, "");
+  const tombstoneAfter = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000);
 
   const user = await prisma.user.findUnique({
     where: { feedToken },
-    include: { events: { orderBy: { startsAt: "asc" } } },
+    include: {
+      events: {
+        where: {
+          OR: [{ deletedAt: null }, { deletedAt: { gte: tombstoneAfter } }],
+        },
+        orderBy: { startsAt: "asc" },
+      },
+    },
   });
 
   if (!user) {
@@ -38,6 +46,7 @@ export async function GET(_request: Request, { params }: RouteContext<"/api/feed
       startsAt: storedToFloating(event.startsAt),
       endsAt: storedToFloating(event.endsAt),
       sequence: event.sequence,
+      status: event.deletedAt ? "CANCELLED" : "CONFIRMED",
       createdAt: event.createdAt,
       updatedAt: event.updatedAt,
     })),

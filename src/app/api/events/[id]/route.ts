@@ -16,7 +16,9 @@ export async function PATCH(request: Request, { params }: RouteContext<"/api/eve
     return NextResponse.json({ error: firstIssueMessage(parsed.error) }, { status: 400 });
   }
 
-  const existing = await prisma.event.findFirst({ where: { id, userId: user.id } });
+  const existing = await prisma.event.findFirst({
+    where: { id, userId: user.id, deletedAt: null },
+  });
   if (!existing) return NextResponse.json({ error: "Event not found" }, { status: 404 });
 
   const { category, title, startsAt, endsAt, notes } = parsed.data;
@@ -49,8 +51,17 @@ export async function DELETE(_request: Request, { params }: RouteContext<"/api/e
 
   const { id } = await params;
 
-  const { count } = await prisma.event.deleteMany({ where: { id, userId: user.id } });
-  if (count === 0) return NextResponse.json({ error: "Event not found" }, { status: 404 });
+  const existing = await prisma.event.findFirst({
+    where: { id, userId: user.id, deletedAt: null },
+  });
+  if (!existing) return NextResponse.json({ error: "Event not found" }, { status: 404 });
+
+  // Keep the row so the ICS feed can emit STATUS:CANCELLED for this UID.
+  // Apple Calendar ignores events that simply vanish from a subscribed feed.
+  await prisma.event.update({
+    where: { id: existing.id },
+    data: { deletedAt: new Date(), sequence: { increment: 1 } },
+  });
 
   return NextResponse.json({ ok: true });
 }

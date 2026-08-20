@@ -19,6 +19,7 @@ export async function GET(request: Request) {
 
   const where = {
     userId: user.id,
+    deletedAt: null,
     ...(windowed
       ? {
           startsAt: { lte: floatingToStored(end) },

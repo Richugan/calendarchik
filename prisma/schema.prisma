@@ -44,6 +44,9 @@ model Event {
   uid      String        @unique
   /// iCalendar SEQUENCE, incremented on every edit so clients accept the update.
   sequence Int           @default(0)
+  /// Soft delete. Rows stay so the feed can emit STATUS:CANCELLED; Apple Calendar
+  /// will not drop an event that simply disappears from a subscribed ICS.
+  deletedAt DateTime?    @db.Timestamptz(3)
 
   /// Audit timestamps really are instants, hence Timestamptz rather than the
   /// floating Timestamp above.
@@ -51,4 +54,5 @@ model Event {
   updatedAt DateTime @updatedAt @db.Timestamptz(3)
 
   @@index([userId, startsAt])
+  @@index([userId, deletedAt])
 }
